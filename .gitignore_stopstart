@@ -1,0 +1,2 @@
+# Desired count files (local state for stop/start scripts)
+.desired_count_*.txt

@@ -1,0 +1,46 @@
+# Production Environment Configuration
+
+project_name = "finatlas"
+environment  = "prod"
+aws_region   = "us-east-1"
+
+# ECS Configuration
+cpu           = 1024   # CPU units (higher for production)
+memory        = 2048   # Memory in MB (higher for production)
+desired_count = 2      # Number of tasks (for high availability)
+
+# Ollama Configuration
+ollama_model    = "llama3.2"
+# For production, use private IP in VPC
+ollama_base_url = "http://10.0.1.100:11434"  # Private IP of Ollama instance
+
+# Application Configuration
+chroma_db_path = "/tmp/chroma_db"
+# IMPORTANT: Use AWS Secrets Manager for production secrets
+# secret_key should be stored in AWS Secrets Manager
+secret_key = ""  # Leave empty, retrieve from Secrets Manager in code
+
+# VPC Configuration (required for production)
+vpc_id = "vpc-xxx"  # Replace with your VPC ID
+vpc_subnet_ids = ["subnet-xxx", "subnet-yyy"]  # Replace with your subnet IDs
+assign_public_ip = false  # Set to false if using NAT gateway
+
+# SSL Certificate (recommended for production)
+# certificate_arn = "arn:aws:acm:region:account:certificate/cert-id"
+
+# Tags
+tags = {
+  Project     = "FinAtlas"
+  ManagedBy   = "Terraform"
+  Environment = "prod"
+  Owner       = "DevOps"
+  CostCenter  = "Engineering"
+  Compliance  = "PCI-DSS"
+}
+
+# Terraform Backend Configuration (for S3 backend)
+# Configure these when initializing:
+# terraform init -backend-config="bucket=your-terraform-state-bucket" \
+#                -backend-config="key=finatlas/prod/terraform.tfstate" \
+#                -backend-config="region=us-east-1" \
+#                -backend-config="dynamodb_table=terraform-state-lock"

@@ -1,0 +1,43 @@
+# Development Environment Configuration
+
+project_name = "finatlas"
+environment  = "dev"
+aws_region   = "us-east-1"
+
+# ECS Configuration
+cpu           = 512    # CPU units (256, 512, 1024, etc.)
+memory        = 1024   # Memory in MB
+desired_count = 1      # Number of tasks
+
+# Ollama Configuration
+ollama_model    = "llama3.2"
+ollama_base_url = "http://your-ollama-instance:11434"  # Must be accessible from ECS tasks
+
+# Application Configuration
+chroma_db_path = "/tmp/chroma_db"
+secret_key     = "dev-secret-key-change-this"
+
+# VPC Configuration
+# IMPORTANT: ALB requires at least 2 subnets in different Availability Zones
+# Option 1: Use default VPC (will auto-detect subnets, but must have at least 2)
+# Leave these empty to use default VPC:
+# vpc_id = ""
+# vpc_subnet_ids = []
+
+# Option 2: Specify your own VPC and subnets (recommended)
+# vpc_id = "vpc-xxx"
+# vpc_subnet_ids = ["subnet-xxx", "subnet-yyy"]  # At least 2 subnets in different AZs
+
+# Network Configuration
+assign_public_ip = true  # Required if subnets don't have NAT gateway
+
+# SSL Certificate (optional - leave empty for HTTP only)
+# certificate_arn = "arn:aws:acm:region:account:certificate/cert-id"
+
+# Tags
+tags = {
+  Project     = "FinAtlas"
+  ManagedBy   = "Terraform"
+  Environment = "dev"
+  Owner       = "DevOps"
+}

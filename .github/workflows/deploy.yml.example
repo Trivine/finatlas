@@ -1,0 +1,72 @@
+# Example GitHub Actions workflow for AWS deployment
+# Copy this to .github/workflows/deploy.yml and configure secrets
+
+name: Deploy to AWS
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v2
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-1
+      
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.13'
+      
+      - name: Set up Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+      
+      - name: Package Lambda
+        run: |
+          cd deploy
+          chmod +x package_lambda.sh
+          ./package_lambda.sh
+      
+      - name: Build Frontend
+        run: |
+          cd frontend
+          npm install
+          npm run build
+      
+      - name: Terraform Init
+        run: |
+          cd terraform
+          terraform init
+      
+      - name: Terraform Plan
+        run: |
+          cd terraform
+          terraform plan -out=tfplan
+      
+      - name: Terraform Apply
+        run: |
+          cd terraform
+          terraform apply -auto-approve tfplan
+      
+      - name: Deploy Frontend
+        run: |
+          S3_BUCKET=$(cd terraform && terraform output -raw s3_bucket_name)
+          aws s3 sync frontend/dist/ "s3://$S3_BUCKET" --delete
+      
+      - name: Invalidate CloudFront
+        run: |
+          CLOUDFRONT_ID=$(cd terraform && terraform output -raw cloudfront_distribution_id)
+          aws cloudfront create-invalidation --distribution-id "$CLOUDFRONT_ID" --paths "/*"
+
