@@ -33,3 +33,18 @@ backend/chroma_db/
 *.log
 
 .desired_count_*.txt
+
+# Terraform
+*.tfstate
+*.tfstate.*
+.terraform/
+.terraform.lock.hcl
+terraform.tfvars
+terraform/envs/*/terraform.tfvars
+terraform/envs/*/*.tfstate
+terraform/envs/*/*.tfstate.*
+*.tfplan
+
+# AWS credentials
+.aws/
+aws-credentials
